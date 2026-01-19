@@ -8,12 +8,14 @@ Depends работает ТОЛЬКО в функциях-обработчика
 Это гарантирует изоляцию транзакции и автоматическое закрытие соединения
 с БД без зависимости от внешних фреймворков (FastAPI)."""
 
-from .models import *
+from typing import Optional
+
+from .models import Questions, Results, UserAnswer, Users
 from database import session_db
 
 
 # add user func
-def create_user_db(pk: int, name: str, phone_number: str,
+def create_user_db(pk: Optional[int], name: str, phone_number: str,
                    email: str, password: str, level: str = "easy"):
     with session_db() as db:
         try:
@@ -57,23 +59,28 @@ def save_user_answer(pk: int, user_id: int, answer: str,
         try:
             exact_question = db.query(Questions).filter_by(id=question_id).first()
             if exact_question:
-                if exact_question.correct_answer == answer:
-                    correctness = True
-                    results = Results.query.filter_by(user_id=user_id).first()
-                    correct_answers = results.correct_answers
-                    correct_answers += 1
-                    user_result = Results(id=pk, user_id=user_id, question_id=exact_question,
-                                          correct_answers=correct_answers)
-                    db.add(user_result)
+                correctness = exact_question.correct_answer == answer
+                if correctness:
+                    results = db.query(Results).filter_by(user_id=user_id).first()
+                    if results:
+                        results.correct_answers += 1
+                    else:
+                        results = Results(user_id=user_id, question_id=question_id, correct_answers=1)
+                        db.add(results)
                     db.commit()
-                    db.refresh(user_result)
-                else:
-                    correctness = False
-                new_answer = UserAnswer(id=pk, user_id=user_id, question_id=question_id, correct=correctness)
+                    db.refresh(results)
+
+                new_answer = UserAnswer(
+                    id=pk,
+                    user_id=user_id,
+                    question_id=question_id,
+                    correctness=correctness,
+                )
                 db.add(new_answer)
                 db.commit()
                 db.refresh(new_answer)
-            return {"status": True, "message": "Everything is correct"}
+                return {"status": True, "message": "Answer saved", "correct": correctness}
+            return {"status": False, "message": "Вопрос не найден"}
         except Exception as e:
             return {"status": False, "message": f"Ошибка: {str(e)}"}
 
