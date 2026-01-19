@@ -46,7 +46,7 @@ class Users(Base):
     email = Column(String(length=64), nullable=True, unique=True)
     password = Column(String(length=32), nullable=True)
     level = Column(String(length=32), nullable=False, default="easy")
-    reg_date = Column(DateTime, default=datetime.now())
+    reg_date = Column(DateTime, default=datetime.now)
 
     def __str__(self):
         return self.name
@@ -79,7 +79,7 @@ class UserAnswer(Base):
     question_fk = relationship("Questions", lazy="subquery")
 
     def __str__(self):
-        return f"Ответы юзеров на вопрос {self.question_id.question_text}"
+        return f"Ответы юзеров на вопрос {self.question_fk.question_text}"
 
 
 class Results(Base):
@@ -93,4 +93,4 @@ class Results(Base):
     question_fk = relationship("Questions", lazy="subquery")
 
     def __str__(self):
-        return f"Результаты юзеров на вопрос {self.question_id.question_text}"
+        return f"Результаты юзеров на вопрос {self.question_fk.question_text}"
