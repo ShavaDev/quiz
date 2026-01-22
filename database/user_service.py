@@ -8,14 +8,12 @@ Depends работает ТОЛЬКО в функциях-обработчика
 Это гарантирует изоляцию транзакции и автоматическое закрытие соединения
 с БД без зависимости от внешних фреймворков (FastAPI)."""
 
-from typing import Optional
-
 from .models import Questions, Results, UserAnswer, Users
 from database import session_db
 
 
 # add user func
-def create_user_db(pk: Optional[int], name: str, phone_number: str,
+def create_user_db(pk: int, name: str, phone_number: str,
                    email: str, password: str, level: str = "easy"):
     with session_db() as db:
         try:
